@@ -595,17 +595,6 @@ body.admin-bar .topbar .nav.glass{top:46px}
 .footer .credit img{width:150px;height:auto}
 .footer .fine .credit a{display:inline-flex;align-items:center;gap:8px;padding:6px 0;text-decoration:none;color:#fff}
 
-/* GitHub copy: photographs of the vehicles in front of still scenery */
-.drive-scene .city{-webkit-mask-image:linear-gradient(transparent,#000 15%);mask-image:linear-gradient(transparent,#000 15%)}
-.drive-scene .panorama{background:var(--land) center bottom/100% 100% no-repeat;transform-origin:50% 100%;animation:blend .55s both,settle 8s ease-out both}
-.drive-scene .panorama.strip{background-size:100% 306%;background-position:50% var(--horizon)}
-@keyframes settle{from{transform:scale(1.06)}}
-.drive{aspect-ratio:auto;animation:none}
-.drive::before{display:none}
-.drive .vehicle{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;background:none;animation:drive-in 1.2s cubic-bezier(.2,.7,.25,1) both}
-.drive .vehicle.leaving{animation:drive-out .57s ease-in both}
-.drive .vehicle.parked{animation:settle-in 1s ease both}
-@keyframes drive-in{from{transform:translateX(60%) scale(.82);opacity:0}}
-@keyframes drive-out{to{transform:translateX(-40%) scale(1.06);opacity:0}}
-@keyframes settle-in{from{transform:translateY(14px);opacity:0}}
-@media(min-width:1000px){.drive .vehicle{object-position:100% 100%}}
+/* GitHub copy: the original Home animation from the old website */
+.drive-scene .school .track i{background-size:100% 100%}
+.drive-scene .school .track i:nth-child(2){background-image:var(--land)}

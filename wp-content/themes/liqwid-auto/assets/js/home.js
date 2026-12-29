@@ -1,4 +1,5 @@
-// Home, GitHub copy: the company's own photograph of each body arrives in the place where it works.
+// Home: Liqwid's bodies driving through different places in Kenya, one after another.
+// The vehicles and scenery come from the company's previous website.
 (() => {
   const scene = document.getElementById('scene');
   if (!scene) return;
@@ -6,41 +7,52 @@
   const images = scene.dataset.images;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // design code, then the place it works in: a whole picture, or a number from the landscape pictures
+  // design code, top and bottom of its row in the vehicle picture, wheel centres and radius,
+  // picture name, number of its landscape
   const fleet = [
-    ['B02', 'school-gate'], // 33-seater school bus
-    ['B06', 'stage'],       // 33-seater matatu
-    ['T01', 7],             // tipper: quarry
-    ['T02', 1],             // high-sided cargo: banana farm
-    ['T04', 3],             // enclosed cargo: port
-    ['T05', 4],             // water tanker: farm water towers
-    ['T06', 5],             // refrigerated body: flower farm
-    ['T07', 'reserve'],     // livestock carrier: game reserve
-    ['T08', 2, 'parked'],   // mobile workshop: highway, standing with its side open
-    ['T09', 8],             // garbage compactor: town estate
+    ['T01', 0, 220, [[122.5, 181, 31], [393, 180, 31], [479, 180, 31]], 'fleet', 0],
+    ['T07', 201, 386, [[160, 357, 24], [417, 356, 24]], 'utility', 6],
+    ['T05', 222, 437, [[118, 400, 29], [398, 400, 31], [480, 400, 30]], 'fleet', 4],
+    ['B02', 441, 600, [[108, 579, 19], [410, 579, 19]], 'fleet', 10],
+    ['T02', 0, 205, [[169, 172, 26], [419, 173, 27]], 'cargo', 1],
+    ['T03', 207, 394, [[136, 361, 26], [377, 360, 27], [450, 360, 27]], 'cargo', 2],
+    ['T04', 398, 600, [[151, 570, 25], [385, 569, 24]], 'cargo', 3],
+    ['T06', 0, 198, [[161, 169, 23], [413, 169, 23]], 'utility', 5],
+    ['T08', 389, 592, [[149, 560, 24], [418, 560, 24]], 'utility', 7],
+    ['T09', 0, 201, [[155, 169, 25], [359, 167, 26], [432, 167, 26]], 'service', 8],
   ].filter(([code]) => designs[code]);
   if (!fleet.length) return;
 
   const city = scene.querySelector('.city'), drive = scene.querySelector('.drive');
   const bar = document.getElementById('driveBar'), link = document.getElementById('driveName');
   const dots = bar.querySelector('.drive-dots'), pause = document.getElementById('drivePause');
-  const picture = code => `${images}cut-${code}.webp`;
-  const place = where => typeof where === 'string' ? where : 'land' + Math.floor(where / 3);
+  const url = file => `url("${images}${file}.webp")`;
+  const land = number => number === 10 ? 'road' : 'land' + Math.floor(number / 3);
   let index = 0, stopped = calm, timer;
 
-  function landscape(where) {
+  function landscape(number) {
     const layer = document.createElement('div');
-    layer.className = 'panorama' + (typeof where === 'string' ? '' : ' strip');
-    layer.style.setProperty('--land', `url("${images}${place(where)}.webp")`);
-    if (typeof where === 'number') layer.style.setProperty('--horizon', ['0.35%', '50%', '99.65%'][where % 3]);
+    layer.className = 'panorama' + (number === 10 ? ' school' : '');
+    layer.style.setProperty('--land', url(land(number)));
+    layer.style.setProperty('--horizon', ['0.35%', '50%', '99.65%'][number % 3]);
+    layer.innerHTML = '<div class="track"><i></i><i></i><i></i></div><div class="track foreground"><i></i><i></i><i></i></div>';
     return layer;
   }
 
-  function vehicle(code, parked) {
-    const body = new Image();
-    body.className = 'vehicle' + (parked ? ' parked' : '');
-    body.alt = '';
-    body.src = picture(code);
+  function vehicle([, top, end, axles, sheet]) {
+    const body = document.createElement('span'), height = end - top;
+    body.className = 'vehicle';
+    body.style.setProperty('--truck', url(sheet));
+    body.style.aspectRatio = '600/' + height;
+    body.style.backgroundPosition = 'center ' + (100 * top / (600 - height)) + '%';
+    for (const [x, y, r] of axles) {
+      const wheel = document.createElement('span'), shade = document.createElement('span');
+      shade.className = 'scene-contact';
+      shade.style.left = x / 6 - 9 + '%';
+      wheel.className = 'wheel';
+      wheel.style.cssText = `left:${(x - r) / 6}%;top:${100 * (y - r - top) / height}%;width:${r / 3}%;background-size:${30000 / r}% auto;background-position:${100 * (x - r) / (600 - 2 * r)}% ${100 * (y - r) / (600 - 2 * r)}%`;
+      body.append(shade, wheel);
+    }
     return body;
   }
 
@@ -51,7 +63,7 @@
 
   function move(n) {
     index = (n + fleet.length) % fleet.length;
-    const [code, where, parked] = fleet[index], design = designs[code];
+    const entry = fleet[index], [code, , , , , number] = entry, design = designs[code];
     drive.querySelectorAll('.vehicle').forEach(old => {
       if (stopped || old.classList.contains('leaving')) return old.remove();
       old.classList.add('leaving');
@@ -59,13 +71,13 @@
     });
     const scenes = [...city.children];
     setTimeout(() => scenes.forEach(s => s.remove()), 600);
-    city.append(landscape(where));
-    drive.append(vehicle(code, parked));
+    city.append(landscape(number));
+    drive.append(vehicle(entry));
     drive.setAttribute('aria-label', design.name);
     link.querySelector('strong').textContent = design.name;
     [...dots.children].forEach((dot, i) => dot.setAttribute('aria-pressed', i === index));
-    const [nextCode, nextWhere] = fleet[(index + 1) % fleet.length];
-    for (const src of [picture(nextCode), `${images}${place(nextWhere)}.webp`]) new Image().src = src;
+    const next = fleet[(index + 1) % fleet.length];
+    for (const file of [next[4], land(next[5])]) new Image().src = `${images}${file}.webp`;
     schedule();
   }
 
@@ -95,11 +107,10 @@
     if (Math.abs(moved) > 45) move(index + (moved < 0 ? 1 : -1));
   });
 
-  // keep each photo below the signs in the picture behind it
+  // size the vehicle to the space, so a tall tipper never reaches the button on a short screen
   function fit() {
-    const width = scene.clientWidth;
-    drive.style.height = Math.min(city.clientHeight * .72, scene.clientHeight * .8) + 'px';
-    drive.style.width = width * (width < 700 ? .92 : width < 1000 ? .7 : .42) + 'px';
+    const share = scene.clientWidth < 700 ? .98 : scene.clientWidth < 1000 ? .75 : .55;
+    drive.style.width = Math.min(scene.clientWidth * share, scene.clientHeight * 2.3) + 'px';
   }
   new ResizeObserver(fit).observe(scene);
 
